@@ -1,4 +1,3 @@
-# grandmaster-chess
 # Grandmaster Chess — Online Multiplayer, Stockfish AI & Local Chess
 
 A complete, production-ready full-stack Chess Game Web Application built with **HTML5, CSS3, JavaScript, Node.js, Express.js, Socket.IO, chess.js, and Stockfish 19 WASM**.

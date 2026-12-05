@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-board-theme="wood">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grandmaster Chess — Online Multiplayer, AI &amp; Local Chess</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/pieces/wK.svg" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="top-bar">
+      <button type="button" id="brand-home-btn" class="brand brand-btn" title="Go to Home Page">
+        <div class="brand-logo" aria-hidden="true">
+          <img src="/assets/pieces/wN.svg" alt="" />
+        </div>
+        <div class="brand-text">
+          <h1 class="app-title">Grandmaster Chess</h1>
+          <span class="app-subtitle">Online Multiplayer &bull; Stockfish AI &bull; Local</span>
+        </div>
+      </button>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <button type="button" id="nav-home-btn" class="nav-btn active">Home</button>
+        <button type="button" id="nav-online-btn" class="nav-btn">Play with Friend</button>
+        <button type="button" id="nav-ai-btn" class="nav-btn">Play with Computer</button>
+        <button type="button" id="nav-local-btn" class="nav-btn">Play Locally</button>
+        <button type="button" id="nav-instructions-btn" class="nav-btn">Instructions</button>
+      </nav>
+
+      <div class="header-actions">
+        <span id="network-status-pill" class="network-pill online" title="Browser Network Status">
+          <span class="dot"></span>
+          <span id="network-status-text">Online</span>
+        </span>
+
+        <button
+          type="button"
+          id="settings-toggle-btn"
+          class="btn btn-ghost icon-btn"
+          aria-expanded="false"
+          aria-controls="settings-modal"
+          title="Settings"
+        >
+          <span aria-hidden="true">&#9881;</span>
+          <span class="btn-label-desktop">Settings</span>
+        </button>
+
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          class="btn btn-ghost icon-btn"
+          title="Toggle Light / Dark Theme"
+          aria-label="Toggle Light or Dark Theme"
+        >
+          <span id="theme-icon" aria-hidden="true">&#9788;</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         VIEW 1: HOME PAGE
+         ================================================================ -->
+    <section id="home-view" class="home-view" aria-label="Home Page">
+      <div class="hero-card">
+        <div class="hero-badge">Real-Time Socket.IO &bull; Stockfish 19 Engine &bull; FIDE Rules</div>
+        <h2 class="hero-title">Play Chess Anywhere, With Anyone.</h2>
+        <p class="hero-desc">
+          Create a private room to challenge a friend across any device, test your tactics against
+          Stockfish AI, or play face-to-face on one screen.
+        </p>
+
+        <div class="player-identity-bar">
+          <label for="player-name-input">Your Display Name</label>
+          <input
+            type="text"
+            id="player-name-input"
+            class="text-input"
+            maxlength="24"
+            placeholder="Enter your name (e.g. Abdul)"
+          />
+        </div>
+      </div>
+
+      <!-- Primary Mode Cards -->
+      <div class="mode-cards-grid">
+        <!-- Card 1: Play with Friend (Online Multiplayer) -->
+        <article class="mode-card mode-card-featured">
+          <div class="mode-card-header">
+            <div class="mode-icon">
+              <img src="/assets/pieces/wK.svg" alt="" />
+            </div>
+            <div>
+              <h3>Play with Friend</h3>
+              <span class="mode-tag">Online Multiplayer</span>
+            </div>
+          </div>
+          <p class="mode-summary">
+            Create a private room, share the invitation URL, and play in real time from any laptop or phone.
+          </p>
+
+          <div class="room-options-row">
+            <div class="mini-field">
+              <label for="online-color-select">Your Color</label>
+              <select id="online-color-select" class="select-input">
+                <option value="w" selected>White</option>
+                <option value="b">Black</option>
+                <option value="random">Random</option>
+              </select>
+            </div>
+            <div class="mini-field">
+              <label for="online-time-select">Clock</label>
+              <select id="online-time-select" class="select-input">
+                <option value="0">Unlimited</option>
+                <option value="180">3 min</option>
+                <option value="300">5 min</option>
+                <option value="600" selected>10 min</option>
+                <option value="900+10">15 | 10</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" id="create-room-btn" class="btn btn-primary btn-block">
+            Create Private Room
+          </button>
+
+          <div class="divider-label"><span>or join an existing room</span></div>
+
+          <form id="join-room-form" class="join-room-form">
+            <input
+              type="text"
+              id="join-room-input"
+              class="text-input"
+              placeholder="Paste Room ID or Invite Link"
+              aria-label="Room ID or Invitation Link"
+              required
+            />
+            <button type="submit" id="join-room-btn" class="btn btn-secondary">
+              Join Room
+            </button>
+          </form>
+          <p id="home-room-error" class="inline-error hidden" role="alert"></p>
+        </article>
+
+        <!-- Card 2: Play with Computer (Stockfish AI) -->
+        <article class="mode-card">
+          <div class="mode-card-header">
+            <div class="mode-icon">
+              <img src="/assets/pieces/bN.svg" alt="" />
+            </div>
+            <div>
+              <h3>Play with Computer</h3>
+              <span class="mode-tag">Stockfish 19 AI</span>
+            </div>
+          </div>
+          <p class="mode-summary">
+            Challenge the Stockfish chess engine with selectable difficulty and side preferences.
+          </p>
+
+          <div class="room-options-row">
+            <div class="mini-field">
+              <label for="home-ai-difficulty">Difficulty</label>
+              <select id="home-ai-difficulty" class="select-input">
+                <option value="easy">Easy</option>
+                <option value="medium" selected>Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+            </div>
+            <div class="mini-field">
+              <label for="home-ai-color">Play As</label>
+              <select id="home-ai-color" class="select-input">
+                <option value="w" selected>White</option>
+                <option value="b">Black</option>
+                <option value="random">Random</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" id="start-ai-btn" class="btn btn-primary btn-block">
+            Start AI Match
+          </button>
+        </article>
+
+        <!-- Card 3: Play Locally (Two Players) -->
+        <article class="mode-card">
+          <div class="mode-card-header">
+            <div class="mode-icon">
+              <img src="/assets/pieces/wQ.svg" alt="" />
+            </div>
+            <div>
+              <h3>Play Locally</h3>
+              <span class="mode-tag">Two Players &bull; Offline</span>
+            </div>
+          </div>
+          <p class="mode-summary">
+            Play pass-and-play on the same laptop or tablet. Works completely offline once loaded.
+          </p>
+
+          <div class="room-options-row">
+            <div class="mini-field full-span">
+              <label for="home-local-time">Time Control</label>
+              <select id="home-local-time" class="select-input">
+                <option value="0">Unlimited</option>
+                <option value="300">5 min (Blitz)</option>
+                <option value="600" selected>10 min (Rapid)</option>
+                <option value="900+10">15 | 10 (Rapid)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" id="start-local-btn" class="btn btn-primary btn-block">
+            Play Locally (2 Players)
+          </button>
+        </article>
+      </div>
+
+      <!-- Game Instructions Section -->
+      <section id="instructions-section" class="panel instructions-panel" aria-label="Game Instructions">
+        <div class="panel-header">
+          <h2 class="panel-title">Game Instructions</h2>
+          <span class="panel-caption">How to play every mode</span>
+        </div>
+        <div class="instructions-grid">
+          <div class="instruction-item">
+            <h4>1. Online Multiplayer (Play with Friend)</h4>
+            <p>
+              Click <strong>Create Private Room</strong> to get a unique Room ID and shareable Invitation URL.
+              Send that link to your friend—when they open it on their laptop or mobile browser, you both
+              sync in real time with server-validated moves, draw offers, resignation, and reconnection support.
+            </p>
+          </div>
+          <div class="instruction-item">
+            <h4>2. Play with Computer (Stockfish AI)</h4>
+            <p>
+              Pick <strong>Easy</strong>, <strong>Medium</strong>, or <strong>Hard</strong> difficulty and choose
+              White or Black. Stockfish 19 calculates legal moves automatically after every turn.
+            </p>
+          </div>
+          <div class="instruction-item">
+            <h4>3. Local Two-Player Mode</h4>
+            <p>
+              Play on the same device without needing an internet connection. Drag and drop or click pieces to
+              move, with full support for castling, en passant, pawn promotion, undo, and dual clocks.
+            </p>
+          </div>
+          <div class="instruction-item">
+            <h4>4. Chess Controls &amp; Rules</h4>
+            <p>
+              Click or drag any highlighted piece to see legal moves (dots for empty squares, rings for captures).
+              All FIDE rules—check, checkmate, stalemate, threefold repetition, insufficient material, and 50-move draw—are enforced automatically.
+            </p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ================================================================
+         VIEW 2: CHESS ARENA (Online / AI / Local)
+         ================================================================ -->
+    <section id="arena-view" class="arena-view hidden" aria-label="Chess Match Arena">
+      <!-- Online Room Invitation & Connection Bar -->
+      <div id="online-room-bar" class="online-room-bar hidden">
+        <div class="room-bar-left">
+          <span class="room-id-badge">Room: <strong id="room-id-display">------</strong></span>
+          <span id="socket-status-badge" class="socket-badge connected">Connected</span>
+          <span id="your-seat-badge" class="pill">You: White</span>
+        </div>
+
+        <div class="room-bar-invite">
+          <input
+            type="text"
+            id="invite-url-input"
+            class="invite-url-input"
+            readonly
+            aria-label="Shareable Invitation URL"
+          />
+          <button type="button" id="copy-invite-btn" class="btn btn-primary btn-sm">
+            Copy Invite Link
+          </button>
+          <button type="button" id="share-invite-btn" class="btn btn-secondary btn-sm hidden">
+            Share
+          </button>
+        </div>
+      </div>
+
+      <main class="dashboard">
+        <!-- Left / Center: Board Stage -->
+        <section class="board-stage" aria-label="Chessboard Area">
+          <!-- Top Player Bar -->
+          <div id="player-top" class="player-card" data-color="b">
+            <div class="player-meta">
+              <div class="player-avatar player-avatar-black" aria-hidden="true">
+                <img src="/assets/pieces/bK.svg" alt="" />
+              </div>
+              <div class="player-details">
+                <div class="player-name-row">
+                  <span id="top-conn-dot" class="conn-dot hidden" title="Connection status"></span>
+                  <span id="top-player-name" class="player-name">Black</span>
+                  <span id="top-turn-badge" class="turn-badge hidden">Turn</span>
+                </div>
+                <div id="top-captured" class="captured-row" aria-label="Captured pieces"></div>
+              </div>
+            </div>
+            <div id="top-clock" class="player-clock" aria-label="Top player timer">10:00</div>
+          </div>
+
+          <!-- Chessboard Frame -->
+          <div class="board-wrapper">
+            <div id="chessboard" class="chessboard" role="grid" aria-label="8 by 8 Chessboard"></div>
+
+            <!-- Pawn Promotion Inline Overlay -->
+            <div
+              id="promotion-overlay"
+              class="promotion-overlay hidden"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Choose pawn promotion piece"
+            >
+              <div class="promotion-card">
+                <h2 class="promotion-title">Promote Pawn</h2>
+                <p class="promotion-subtitle">Select a piece</p>
+                <div id="promotion-choices" class="promotion-choices"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Player Bar -->
+          <div id="player-bottom" class="player-card active-turn" data-color="w">
+            <div class="player-meta">
+              <div class="player-avatar player-avatar-white" aria-hidden="true">
+                <img src="/assets/pieces/wK.svg" alt="" />
+              </div>
+              <div class="player-details">
+                <div class="player-name-row">
+                  <span id="bottom-conn-dot" class="conn-dot hidden" title="Connection status"></span>
+                  <span id="bottom-player-name" class="player-name">White</span>
+                  <span id="bottom-turn-badge" class="turn-badge">Turn</span>
+                </div>
+                <div id="bottom-captured" class="captured-row" aria-label="Captured pieces"></div>
+              </div>
+            </div>
+            <div id="bottom-clock" class="player-clock active" aria-label="Bottom player timer">10:00</div>
+          </div>
+        </section>
+
+        <!-- Right: Sidebar Controls, Status & Move History -->
+        <aside class="sidebar" aria-label="Game Controls and History">
+          <!-- Game Status Card -->
+          <section class="panel status-panel" aria-live="polite">
+            <div class="panel-header">
+              <h2 class="panel-title">Game Status</h2>
+              <span id="mode-pill" class="pill">Local 2P</span>
+            </div>
+
+            <div id="game-status-banner" class="status-banner status-normal">
+              <span id="status-dot" class="status-dot"></span>
+              <div class="status-text-group">
+                <strong id="status-headline">White to move</strong>
+                <span id="status-subtext">Drag and drop or click a piece to move.</span>
+              </div>
+            </div>
+
+            <!-- Incoming Draw Offer Banner (Online Mode) -->
+            <div id="draw-offer-banner" class="draw-offer-banner hidden" role="alert">
+              <span>Opponent offered a draw.</span>
+              <div class="draw-offer-actions">
+                <button type="button" id="accept-draw-btn" class="btn btn-primary btn-sm">Accept</button>
+                <button type="button" id="decline-draw-btn" class="btn btn-secondary btn-sm">Decline</button>
+              </div>
+            </div>
+
+            <!-- Offline / AI Controls -->
+            <div id="offline-actions" class="action-grid">
+              <button type="button" id="undo-btn" class="btn btn-secondary" disabled>
+                <span aria-hidden="true">&#8630;</span> Undo
+              </button>
+              <button type="button" id="restart-btn" class="btn btn-secondary">
+                <span aria-hidden="true">&#8635;</span> Restart
+              </button>
+              <button type="button" id="flip-board-btn" class="btn btn-secondary">
+                <span aria-hidden="true">&#8645;</span> Flip
+              </button>
+              <button type="button" id="back-home-btn" class="btn btn-ghost">
+                &larr; Home
+              </button>
+            </div>
+
+            <!-- Online Multiplayer Controls -->
+            <div id="online-actions" class="action-grid hidden">
+              <button type="button" id="offer-draw-btn" class="btn btn-secondary">
+                &#9878; Offer Draw
+              </button>
+              <button type="button" id="resign-btn" class="btn btn-danger-soft">
+                &#9873; Resign
+              </button>
+              <button type="button" id="rematch-btn" class="btn btn-primary hidden">
+                &#8635; Rematch
+              </button>
+              <button type="button" id="online-flip-btn" class="btn btn-secondary">
+                &#8645; Flip
+              </button>
+              <button type="button" id="leave-room-btn" class="btn btn-ghost">
+                &larr; Leave Room
+              </button>
+            </div>
+          </section>
+
+          <!-- In-Game Quick Options (AI / Time Control) -->
+          <section id="arena-config-panel" class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Match Setup</h2>
+              <span id="engine-badge" class="panel-caption">chess.js</span>
+            </div>
+            <div class="settings-grid">
+              <div class="setting-field" id="arena-ai-difficulty-group">
+                <label for="ai-difficulty-select">AI Difficulty</label>
+                <select id="ai-difficulty-select" class="select-input">
+                  <option value="easy">Easy</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="hard">Hard (Stockfish)</option>
+                </select>
+              </div>
+
+              <div class="setting-field" id="arena-player-color-group">
+                <label for="player-color-select">Play As</label>
+                <select id="player-color-select" class="select-input">
+                  <option value="w" selected>White</option>
+                  <option value="b">Black</option>
+                  <option value="random">Random</option>
+                </select>
+              </div>
+
+              <div class="setting-field" id="arena-time-group">
+                <label for="time-control-select">Time Control</label>
+                <select id="time-control-select" class="select-input">
+                  <option value="0">Unlimited</option>
+                  <option value="60">1 min (Bullet)</option>
+                  <option value="180">3 min (Blitz)</option>
+                  <option value="300">5 min (Blitz)</option>
+                  <option value="600" selected>10 min (Rapid)</option>
+                  <option value="900+10">15 | 10 (Rapid)</option>
+                </select>
+              </div>
+
+              <div class="setting-field">
+                <label for="board-theme-select">Board Theme</label>
+                <select id="board-theme-select" class="select-input">
+                  <option value="wood" selected>Classic Wood</option>
+                  <option value="emerald">Emerald Club</option>
+                  <option value="slate">Modern Slate</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <!-- Move History Panel -->
+          <section class="panel history-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Move History</h2>
+              <div class="history-tools">
+                <span id="move-count-badge" class="pill pill-muted">0 moves</span>
+                <button type="button" id="copy-pgn-btn" class="btn-link" title="Copy PGN notation">
+                  Copy PGN
+                </button>
+              </div>
+            </div>
+            <div id="move-history-list" class="move-history-list" tabindex="0">
+              <div class="empty-history">No moves played yet. White opens the game.</div>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </section>
+
+    <!-- ================================================================
+         SETTINGS MODAL (Accessible from Home & Arena)
+         ================================================================ -->
+    <div
+      id="settings-modal"
+      class="modal-overlay hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-modal-title"
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="settings-modal-title">Game Settings</h2>
+          <button type="button" id="close-settings-btn" class="btn btn-ghost btn-sm" aria-label="Close Settings">
+            &times;
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <div class="setting-field">
+            <label for="settings-theme-select">Appearance Theme</label>
+            <select id="settings-theme-select" class="select-input">
+              <option value="dark">Dark Mode</option>
+              <option value="light">Light Mode</option>
+            </select>
+          </div>
+
+          <div class="setting-field">
+            <label for="settings-board-theme-select">Chessboard Style</label>
+            <select id="settings-board-theme-select" class="select-input">
+              <option value="wood">Classic Wood</option>
+              <option value="emerald">Emerald Club</option>
+              <option value="slate">Modern Slate</option>
+            </select>
+          </div>
+
+          <div class="toggles-column">
+            <label class="toggle-item">
+              <input type="checkbox" id="legal-hints-toggle" checked />
+              <span>Show legal move highlights</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="sound-toggle" checked />
+              <span>Enable move &amp; check sound effects</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Socket.IO client served directly by Express/Socket.IO server -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
